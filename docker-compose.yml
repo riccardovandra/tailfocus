@@ -1,0 +1,22 @@
+services:
+  tailfocus:
+    image: python:3.12.8-alpine
+    container_name: tailfocus
+    restart: always
+    network_mode: host # binds directly to the VPS Tailscale IP
+    working_dir: /app
+    command: ["python", "-u", "server.py"]
+    environment:
+      BIND_IP: ${BIND_IP:?set BIND_IP in .env} # tailnet only, never the public internet
+      DNS_PORT: "53"
+      WEB_PORT: "8053"
+      UPSTREAMS: 1.1.1.1,9.9.9.9
+      # Devices TailFocus knows about (first one is the default). Unselected devices are never filtered.
+      DEVICES: ${DEVICES:-{}}
+      TZ_NAME: ${TZ_NAME:-UTC}
+      DATA_FILE: /data/state.json
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ./static:/app/static:ro
+      - ./data:/data
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
